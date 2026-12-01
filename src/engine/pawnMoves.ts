@@ -112,6 +112,15 @@ export function generatePawnMoves(
             flag: "capture",
         });
         }
+    } else if (
+      target === position.enPassantSquare &&
+      targetPiece === null
+    ) {
+      moves.push({
+        from,
+        to: target,
+        flag: "en-passant",
+      });
     }
   }
 

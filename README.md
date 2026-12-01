@@ -22,7 +22,7 @@ Build a chess engine from scratch and eventually visualize how it thinks — fro
 - [x] Position validation
 - [x] Typed move representation
 - [x] Basic pawn move generation
-- [ ] Complete legal move generation
+- [x] Complete legal move generation
 - [ ] Search algorithms
 - [ ] Position evaluation
 - [ ] Interactive search visualization

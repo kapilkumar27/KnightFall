@@ -206,4 +206,31 @@ describe("generatePawnMoves", () => {
 
     expect(moves.some((move) => move.flag === "normal")).toBe(false);
   });
+
+  it("generates en passant captures for white and black pawns", () => {
+    const whitePos = createInitialPosition();
+    whitePos.board[squareToIndex("e5")] = { color: "white", type: "pawn" };
+    whitePos.board[squareToIndex("d5")] = { color: "black", type: "pawn" };
+    whitePos.enPassantSquare = squareToIndex("d6");
+
+    const whiteMoves = generatePawnMoves(whitePos, squareToIndex("e5"));
+    expect(whiteMoves).toContainEqual({
+      from: squareToIndex("e5"),
+      to: squareToIndex("d6"),
+      flag: "en-passant",
+    });
+
+    const blackPos = createInitialPosition();
+    blackPos.sideToMove = "black";
+    blackPos.board[squareToIndex("d4")] = { color: "black", type: "pawn" };
+    blackPos.board[squareToIndex("e4")] = { color: "white", type: "pawn" };
+    blackPos.enPassantSquare = squareToIndex("e3");
+
+    const blackMoves = generatePawnMoves(blackPos, squareToIndex("d4"));
+    expect(blackMoves).toContainEqual({
+      from: squareToIndex("d4"),
+      to: squareToIndex("e3"),
+      flag: "en-passant",
+    });
+  });
 });
