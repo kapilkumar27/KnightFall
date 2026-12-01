@@ -6,6 +6,7 @@ import { makeMove } from "../src/engine/makeMove.js";
 import {
   MATE_SCORE,
   SearchTreeRecorder,
+  compareSearchAlgorithms,
   computeZobristKey,
   orderMoves,
   search,
@@ -130,5 +131,41 @@ describe("Search algorithms", () => {
       return node.children.some(hasPruned);
     };
     expect(hasPruned(recorder.root)).toBe(true);
+  });
+
+  it("caps recorded nodes and marks truncated when maxNodes is exceeded", () => {
+    const pos = parseFEN("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3");
+    const recorder = new SearchTreeRecorder({ maxNodes: 10 });
+
+    search(pos, {
+      depth: 2,
+      algorithm: "alpha-beta",
+      useQuiescence: false,
+      observer: recorder,
+    });
+
+    expect(recorder.recordedNodes).toBe(10);
+    expect(recorder.truncated).toBe(true);
+
+    recorder.clear();
+    expect(recorder.recordedNodes).toBe(0);
+    expect(recorder.truncated).toBe(false);
+    expect(recorder.root).toBeNull();
+  });
+
+  it("compares search algorithms side-by-side and measures pruning savings", () => {
+    const pos = parseFEN("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3");
+    const entries = compareSearchAlgorithms(pos, 2);
+
+    expect(entries).toHaveLength(4);
+    expect(entries[0]!.id).toBe("minimax");
+    expect(entries[0]!.pruningSavingsPct).toBeNull();
+
+    for (const entry of entries.slice(1)) {
+      expect(entry.pruningSavingsPct).not.toBeNull();
+      expect(entry.pruningSavingsPct!).toBeGreaterThan(0);
+      expect(entry.durationMs).toBeGreaterThanOrEqual(0);
+      expect(entry.totalNodes).toBe(entry.result.stats.nodes + entry.result.stats.qNodes);
+    }
   });
 });

@@ -20,14 +20,30 @@ export interface SearchTreeNode {
   children: SearchTreeNode[];
 }
 
+export interface SearchTreeRecorderOptions {
+  maxNodes?: number | undefined;
+}
+
 /**
  * Records a structured search tree via SearchObserver hooks for visualization and debugging.
  */
 export class SearchTreeRecorder implements SearchObserver {
   private readonly nodesById = new Map<number, SearchTreeNode>();
+  private readonly maxNodes: number;
   public root: SearchTreeNode | null = null;
+  public recordedNodes = 0;
+  public truncated = false;
+
+  constructor(options?: SearchTreeRecorderOptions) {
+    this.maxNodes = options?.maxNodes ?? Infinity;
+  }
 
   onNodeEnter(event: SearchNodeEnterEvent): void {
+    if (this.recordedNodes >= this.maxNodes) {
+      this.truncated = true;
+      return;
+    }
+
     const node: SearchTreeNode = {
       id: event.id,
       parentId: event.parentId,
@@ -44,6 +60,7 @@ export class SearchTreeRecorder implements SearchObserver {
     };
 
     this.nodesById.set(node.id, node);
+    this.recordedNodes++;
 
     if (event.parentId === null) {
       this.root = node;
@@ -64,5 +81,7 @@ export class SearchTreeRecorder implements SearchObserver {
   clear(): void {
     this.nodesById.clear();
     this.root = null;
+    this.recordedNodes = 0;
+    this.truncated = false;
   }
 }

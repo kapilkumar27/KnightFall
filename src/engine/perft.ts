@@ -1,17 +1,7 @@
 import type { PositionState } from "./types.js";
-import type { Move } from "./move.js";
-import { indexToSquare } from "./square.js";
 import { generateLegalMoves } from "./legalMoves.js";
 import { makeMove } from "./makeMove.js";
-
-function moveToUci(move: Move): string {
-  const base = `${indexToSquare(move.from)}${indexToSquare(move.to)}`;
-  if (move.flag === "promotion" || move.flag === "promotion-capture") {
-    const promoChar = move.promotion === "knight" ? "n" : move.promotion[0]!;
-    return `${base}${promoChar}`;
-  }
-  return base;
-}
+import { moveToUci } from "./notation.js";
 
 /**
  * Counts legal leaf nodes at `depth` from `position` (Perft).

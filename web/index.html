@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-theme="hatch">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KnightFall — Chess Engine &amp; Search Studio</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="studio-backdrop">
+      <div id="studio-shell" class="studio-shell">
+        <!-- Part 1: Left Contextual Panel -->
+        <aside id="left-panel" class="left-panel">
+          <!-- View: Game (Reference Setup Panel) -->
+          <section id="panel-game" class="rail-panel active">
+            <div class="game-emblem" aria-hidden="true">
+              <div class="emblem-ring">
+                <svg class="emblem-knight" viewBox="0 0 45 45">
+                  <path
+                    fill="#f8fafc"
+                    stroke="#141517"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="game-heading">
+              <h1>KnightFall Engine</h1>
+              <p>0x88 AI &amp; Search Studio</p>
+            </div>
+
+            <div class="pill-group" role="group" aria-label="Search depth">
+              <button class="pill-btn depth-pill" data-depth="1" type="button">Easy</button>
+              <button class="pill-btn depth-pill active" data-depth="2" type="button">Medium</button>
+              <button class="pill-btn depth-pill" data-depth="3" type="button">Hard</button>
+              <button class="pill-btn depth-pill" data-depth="4" type="button">Deep</button>
+            </div>
+
+            <div class="pill-group" role="group" aria-label="Time control">
+              <button class="pill-btn clock-pill" data-minutes="1" type="button">1 min.</button>
+              <button class="pill-btn clock-pill" data-minutes="5" type="button">5 min.</button>
+              <button class="pill-btn clock-pill active" data-minutes="10" type="button">10 min.</button>
+              <button class="pill-btn clock-pill" data-minutes="0" type="button">∞</button>
+            </div>
+
+            <div class="pill-group side-group" role="group" aria-label="Play as">
+              <button class="pill-btn side-pill active" data-side="white" type="button">
+                <span class="side-icon white-triangle">♟</span> White
+              </button>
+              <button class="pill-btn side-pill" data-side="black" type="button">
+                <span class="side-icon black-triangle">♙</span> Black
+              </button>
+            </div>
+
+            <div class="swatch-row" role="group" aria-label="Board theme">
+              <button class="swatch-btn swatch-hatch active" data-theme="hatch" type="button" title="Monochrome Hatch"></button>
+              <button class="swatch-btn swatch-emerald" data-theme="emerald" type="button" title="Emerald Glow"></button>
+              <button class="swatch-btn swatch-crimson" data-theme="crimson" type="button" title="Crimson Slate"></button>
+            </div>
+
+            <div class="preset-select-wrap">
+              <select id="preset-select" class="dark-select" aria-label="Preset position"></select>
+            </div>
+
+            <button id="pause-btn" class="cta-white-btn" type="button">Pause</button>
+
+            <label class="studio-toggle">
+              <input id="play-vs-engine" type="checkbox" checked />
+              <span>Auto-reply with KnightFall AI</span>
+            </label>
+          </section>
+
+          <!-- View: Tree (Search & Tree Explorer) -->
+          <section id="panel-tree" class="rail-panel">
+            <div class="panel-header">
+              <h2>Search &amp; Tree Explorer</h2>
+              <button id="run-search-btn" class="btn btn-blue btn-sm" type="button">Run Search</button>
+            </div>
+
+            <div class="panel-card">
+              <div class="controls-grid">
+                <label class="field-group">
+                  <span class="field-label">Algorithm</span>
+                  <select id="search-algo" class="studio-select">
+                    <option value="alpha-beta" selected>Alpha-Beta Pruning</option>
+                    <option value="iterative-deepening">Iterative Deepening + TT</option>
+                    <option value="minimax">Minimax (No Pruning)</option>
+                  </select>
+                </label>
+
+                <label class="field-group">
+                  <span class="field-label">Depth</span>
+                  <select id="search-depth" class="studio-select">
+                    <option value="1">Depth 1</option>
+                    <option value="2" selected>Depth 2</option>
+                    <option value="3">Depth 3</option>
+                    <option value="4">Depth 4</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="checkbox-row">
+                <label class="studio-toggle">
+                  <input id="opt-ordering" type="checkbox" checked />
+                  <span>MVV-LVA Ordering</span>
+                </label>
+                <label class="studio-toggle">
+                  <input id="opt-quiescence" type="checkbox" checked />
+                  <span>Quiescence</span>
+                </label>
+              </div>
+              <p id="minimax-warning" class="warning-note hidden">
+                Minimax at depth 4 can visit millions of nodes; prefer depth 1–3.
+              </p>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">Best</span>
+                <strong id="kpi-best-move" class="kpi-value">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Score</span>
+                <strong id="kpi-score" class="kpi-value">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Nodes (+Q)</span>
+                <strong id="kpi-nodes" class="kpi-value">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">β-Cut / TT</span>
+                <strong id="kpi-cutoffs" class="kpi-value">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Time</span>
+                <strong id="kpi-time" class="kpi-value">—</strong>
+              </div>
+            </div>
+
+            <div class="panel-card tree-card">
+              <div class="tree-toolbar">
+                <div class="tree-filters">
+                  <label class="studio-toggle toggle-sm">
+                    <input id="filter-quiescence" type="checkbox" checked />
+                    <span>Show Q</span>
+                  </label>
+                  <label class="studio-toggle toggle-sm">
+                    <input id="filter-cutoffs" type="checkbox" />
+                    <span>Cutoffs Only</span>
+                  </label>
+                </div>
+                <div class="tree-filters">
+                  <button id="expand-d2-btn" class="btn btn-xs" type="button">Expand D2</button>
+                  <button id="collapse-all-btn" class="btn btn-xs" type="button">Collapse</button>
+                </div>
+              </div>
+              <div id="tree-truncation" class="truncation-note hidden"></div>
+              <div id="tree-container" class="tree-container"></div>
+            </div>
+          </section>
+
+          <!-- View: Stat. (Algorithm Comparison) -->
+          <section id="panel-stat" class="rail-panel">
+            <div class="panel-header">
+              <h2>Algorithm Benchmark</h2>
+            </div>
+            <div class="panel-card">
+              <div class="compare-toolbar">
+                <label class="field-group">
+                  <span class="field-label">Benchmark Depth</span>
+                  <select id="compare-depth" class="studio-select">
+                    <option value="1">Depth 1</option>
+                    <option value="2" selected>Depth 2</option>
+                    <option value="3">Depth 3 (~1–2s)</option>
+                  </select>
+                </label>
+                <button id="run-compare-btn" class="btn btn-blue" type="button">
+                  Run Comparison
+                </button>
+              </div>
+              <p class="muted small-text">
+                Compares Minimax, unordered Alpha-Beta, MVV-LVA Alpha-Beta, and Iterative Deepening + TT.
+              </p>
+            </div>
+            <div id="compare-container" class="compare-container">
+              <div class="panel-card muted small-text">
+                Click <strong>Run Comparison</strong> to measure pruning efficiency on the live position.
+              </div>
+            </div>
+          </section>
+
+          <!-- View: Info (FEN Loader & Evaluation Breakdown) -->
+          <section id="panel-info" class="rail-panel">
+            <div class="panel-header">
+              <h2>Position &amp; Evaluation</h2>
+            </div>
+            <div class="panel-card">
+              <span class="field-label">FEN Position</span>
+              <div class="fen-row">
+                <input
+                  id="fen-input"
+                  class="fen-input"
+                  type="text"
+                  spellcheck="false"
+                  aria-label="FEN position"
+                  placeholder="Paste FEN string..."
+                />
+                <button id="load-fen-btn" class="btn btn-blue btn-sm" type="button">Load</button>
+              </div>
+              <div id="fen-error" class="fen-error hidden" role="alert"></div>
+            </div>
+            <div id="eval-container" class="eval-container"></div>
+          </section>
+        </aside>
+
+        <!-- Part 2: Vertical Icon Rail -->
+        <nav class="icon-rail" aria-label="Studio navigation">
+          <div class="rail-top">
+            <div class="hex-logo" title="KnightFall">
+              <svg viewBox="0 0 40 44" aria-hidden="true">
+                <polygon
+                  points="20,2 37,11.5 37,32.5 20,42 3,32.5 3,11.5"
+                  fill="#ffffff"
+                />
+                <text
+                  x="20"
+                  y="27"
+                  text-anchor="middle"
+                  fill="#141517"
+                  font-size="14"
+                  font-weight="900"
+                  font-family="Inter, system-ui, sans-serif"
+                >
+                  KF
+                </text>
+              </svg>
+            </div>
+
+            <button class="rail-item active" data-panel="game" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" />
+              </svg>
+              <span>Game</span>
+            </button>
+
+            <button class="rail-item" data-panel="tree" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="6" cy="6" r="2.5" />
+                <circle cx="18" cy="6" r="2.5" />
+                <circle cx="12" cy="18" r="2.5" />
+                <path d="M7.8 8l3.2 7.6M16.2 8L13 15.6" />
+              </svg>
+              <span>Tree</span>
+            </button>
+
+            <button class="rail-item" data-panel="stat" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 20v-6M10 20V9M15 20v-9M20 20V4" stroke-linecap="round" />
+              </svg>
+              <span>Stat.</span>
+            </button>
+
+            <button class="rail-item" data-panel="info" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5M12 8h.01" stroke-linecap="round" />
+              </svg>
+              <span>Info</span>
+            </button>
+
+            <button id="rail-xray-btn" class="rail-item" type="button" aria-pressed="false" title="Toggle PST Heatmap (X-ray)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+              <span>X-ray</span>
+            </button>
+
+            <button id="rail-theme-btn" class="rail-item" type="button" title="Cycle board theme">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14.5 4.5a7.5 7.5 0 1 0 5 12.8 6 6 0 0 1-5-12.8z" />
+                <path d="M18 5l.7 1.3L20 7l-1.3.7L18 9l-.7-1.3L16 7l1.3-.7z" />
+              </svg>
+              <span>Theme</span>
+            </button>
+
+            <button id="sound-btn" class="rail-item active" type="button" aria-pressed="true" title="Toggle move sounds">
+              <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke-linecap="round" />
+              </svg>
+              <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" />
+                <path d="M16 9l5 6M21 9l-5 6" stroke-linecap="round" />
+              </svg>
+              <span id="sound-label">Vol.</span>
+            </button>
+          </div>
+
+          <button id="panel-collapse-btn" class="collapse-btn" type="button" title="Toggle sidebar">
+            <span id="collapse-chevron">‹</span>
+          </button>
+        </nav>
+
+        <!-- Part 3: Right Board Stage -->
+        <main class="board-stage-column">
+          <div id="preview-banner" class="preview-banner hidden">
+            <span id="preview-label">Previewing search node</span>
+            <button id="exit-preview-btn" class="btn btn-xs btn-blue" type="button">
+              Return to Live
+            </button>
+          </div>
+
+          <div class="board-card">
+            <!-- Top Opponent Strip -->
+            <div class="player-bar top-bar">
+              <div class="player-identity">
+                <div class="player-avatar" aria-hidden="true">♞</div>
+                <span id="top-player-name" class="player-name">KnightFall AI</span>
+              </div>
+              <div class="player-metrics">
+                <span id="top-material-diff" class="material-diff"></span>
+                <div id="top-captured" class="captured-strip"></div>
+                <div id="top-clock" class="clock-badge">10:00</div>
+              </div>
+            </div>
+
+            <!-- Eval Bar + 8x8 Hatched Board -->
+            <div class="board-stage">
+              <div class="eval-bar-wrap" title="Static evaluation (White perspective)">
+                <div class="eval-bar">
+                  <div id="eval-bar-white" class="eval-bar-white" style="height: 50%"></div>
+                </div>
+                <span id="eval-bar-label" class="eval-bar-label">0.00</span>
+              </div>
+
+              <div class="board-frame">
+                <div id="chessboard" class="chessboard" role="grid" aria-label="Chessboard"></div>
+                <div id="promotion-modal" class="promotion-modal hidden" role="dialog" aria-label="Choose promotion piece">
+                  <div class="promotion-card">
+                    <span class="promotion-title">Promote to</span>
+                    <div id="promotion-choices" class="promotion-choices"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Controls & Player Strip -->
+            <div class="player-bar bottom-bar">
+              <div class="board-icon-controls">
+                <button id="undo-btn" class="icon-ctrl-btn" type="button" title="Undo move">‹</button>
+                <button id="redo-btn" class="icon-ctrl-btn" type="button" title="Redo move">›</button>
+                <button id="hint-btn" class="icon-ctrl-btn" type="button" title="Show AI hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="flip-btn" class="icon-ctrl-btn" type="button" title="Flip board">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 12a9 9 0 0 0-15.4-6.4L3 8M3 3v5h5M3 12a9 9 0 0 0 15.4 6.4L21 16M21 21v-5h-5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="reset-btn" class="icon-ctrl-btn icon-ctrl-danger" type="button" title="Reset game">✕</button>
+              </div>
+
+              <div class="player-metrics">
+                <span id="bottom-material-diff" class="material-diff"></span>
+                <div id="bottom-captured" class="captured-strip"></div>
+                <div id="bottom-clock" class="clock-badge active-green">10:00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Status & PV Strip -->
+          <div class="pv-strip">
+            <div class="pv-strip-meta">
+              <span id="turn-pill" class="turn-pill">White to move</span>
+              <span id="game-status" class="game-status">In progress</span>
+              <span id="move-count" class="move-count">Move 1</span>
+              <span id="pv-score-badge" class="badge badge-pv">—</span>
+            </div>
+            <div id="pv-line" class="pv-line"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

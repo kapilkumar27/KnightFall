@@ -15,4 +15,5 @@ export * from "./attacks.js";
 export * from "./pieceMoves.js";
 export * from "./makeMove.js";
 export * from "./legalMoves.js";
+export * from "./notation.js";
 export * from "./perft.js";

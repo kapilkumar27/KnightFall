@@ -6,3 +6,4 @@ export * from "./transpositionTable.js";
 export * from "./minimax.js";
 export * from "./alphaBeta.js";
 export * from "./search.js";
+export * from "./compare.js";
