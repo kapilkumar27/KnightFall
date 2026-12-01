@@ -83,6 +83,65 @@ A single bitwise check `(index & 0x88) !== 0` detects rank/file overflow in **O(
 
 ---
 
+## 📚 Functions & API Reference
+
+### ♟️ Core Engine (`src/engine/`)
+
+| Function | File | Description |
+| :--- | :--- | :--- |
+| `squareToIndex(square)` / `indexToSquare(index)` | `square.ts` | Converts between algebraic coordinates (`"e4"`) and `0x88` board indices (`0–127`). |
+| `isValidSquare(index)` | `square.ts` | Checks in O(1) whether an index is a playable board square (`(index & 0x88) === 0`). |
+| `getPieceAt(pos, sq)` / `setPieceAt(pos, sq, piece)` | `board.ts` | Reads a piece or returns a new `PositionState` with a square updated immutably. |
+| `clonePosition(position)` | `board.ts` | Creates a deep, independent copy of a `PositionState`. |
+| `createInitialPosition()` | `initialPosition.ts` | Builds the standard 32-piece chess starting position. |
+| `validatePosition(position)` | `validatePosition.ts` | Validates board size, king counts, off-board indices, pawn ranks, and clocks. |
+| `parseFEN(fen)` / `toFEN(position)` | `fen.ts` | Parses and serializes standard 6-field FEN strings. |
+| `moveToUci(move)` / `moveToSan(position, move)` | `notation.ts` | Formats moves as UCI (`"e2e4"`, `"e7e8q"`) or disambiguated SAN (`"Nbd3"`, `"O-O"`, `"Qxf7#"`). |
+| `generatePawnMoves(position, from)` | `pawnMoves.ts` | Generates single pushes, double pushes, captures, en passant, and 4-piece promotions. |
+| `generateKnightMoves` / `generateSlidingMoves` / `generateKingMoves` | `pieceMoves.ts` | Generates knight steps, ray-based bishop/rook/queen moves, and king + castling moves. |
+| `generatePseudoLegalMoves(position)` | `pieceMoves.ts` | Collects all pseudo-legal moves for the side to move. |
+| `isSquareAttacked(pos, sq, byColor)` / `findKingSquare(pos, color)` / `isInCheck(pos, color)` | `attacks.ts` | Detects pawn, knight, sliding, and king attacks and checks whether a king is in check. |
+| `makeMove(position, move)` | `makeMove.ts` | Applies any `Move` immutably, updating castling rights, en passant, and move clocks. |
+| `generateLegalMoves(position)` | `legalMoves.ts` | Filters pseudo-legal moves so the moving side's king is never left in check. |
+| `isCheckmate(position)` / `isStalemate(position)` | `legalMoves.ts` | Detects terminal checkmate and stalemate game states. |
+| `perft(position, depth)` / `divide(position, depth)` | `perft.ts` | Counts legal leaf nodes at `depth` (and per-move breakdowns) to verify move generation. |
+
+### ⚖️ Position Evaluation (`src/evaluation/`)
+
+| Function | File | Description |
+| :--- | :--- | :--- |
+| `evaluatePosition(position)` | `evaluate.ts` | Returns an `EvaluationBreakdown` with material, positional (PST), `gamePhase`, and White/side-to-move centipawn scores. |
+| `evaluate(position)` | `evaluate.ts` | Fast static centipawn score from the side-to-move's perspective (for Negamax/Alpha-Beta). |
+| `getPieceSquareValue(piece, square, gamePhase)` | `pieceSquareTables.ts` | Looks up mirrored Piece-Square Table bonuses and interpolates middlegame/endgame king tables. |
+
+### 🧠 Search & Instrumentation (`src/search/`)
+
+| Function / Class | File | Description |
+| :--- | :--- | :--- |
+| `search(position, options)` | `search.ts` | Unified entry point dispatching to `"minimax"`, `"alpha-beta"`, or `"iterative-deepening"`. |
+| `minimaxSearch(position, depth, observer?)` | `minimax.ts` | Baseline Negamax search without pruning for node-count comparisons. |
+| `alphaBetaSearch(position, options)` | `alphaBeta.ts` | Alpha-Beta Negamax with optional MVV-LVA ordering, quiescence search, and TT. |
+| `iterativeDeepeningSearch(position, options)` | `alphaBeta.ts` | Searches depths `1..N`, reusing a `TranspositionTable` and PV move hints across iterations. |
+| `scoreMove(pos, move, ttMove?)` / `orderMoves(pos, moves, ttMove?)` | `moveOrdering.ts` | Orders TT/PV moves, promotions, and MVV-LVA captures ahead of quiet moves. |
+| `computeZobristKey(position)` | `zobrist.ts` | Computes a deterministic 64-bit Zobrist hash (`bigint`) for board, turn, castling, and en passant. |
+| `TranspositionTable` / `scoreToTT` / `scoreFromTT` | `transpositionTable.ts` | Caches search bounds (`exact`, `lower`, `upper`) with mate-distance ply adjustment. |
+| `SearchTreeRecorder` | `observer.ts` | Implements `SearchObserver` to capture a bounded `SearchTreeNode` tree (`alpha`, `beta`, `pruned`, `isLeaf`). |
+| `compareSearchAlgorithms(position, depth)` | `compare.ts` | Benchmarks Minimax, unordered Alpha-Beta, MVV-LVA Alpha-Beta, and Iterative Deepening side-by-side. |
+
+### 🖥️ Interactive Studio UI (`web/src/`)
+
+| Function | File | Description |
+| :--- | :--- | :--- |
+| `renderBoard(container, options)` / `showPromotionPicker(...)` | `boardView.ts` | Renders the hatched 8×8 board, legal move indicators, hints, check glow, and promotion modal. |
+| `formatScore(score)` | `boardView.ts` | Formats centipawns (`+1.25`) and mate distances (`M2`, `-M1`) for badges and eval bars. |
+| `renderPieceSvg(piece)` / `renderMiniPieceSvg(type, color)` | `pieces.ts` | Generates crisp inline SVG chess pieces for board squares, promotions, and captured strips. |
+| `renderSearchTree(...)` / `createInitialTreeViewState(...)` / `expandToDepth(...)` | `treeView.ts` | Lazily renders the expandable search tree with SAN paths, `[α, β]` bounds, and filters. |
+| `renderEvaluationPanel(...)` | `evalView.ts` | Displays material/positional tables, game-phase bar, piece counts, and X-ray heatmap toggle. |
+| `renderComparisonResults(...)` | `compareView.ts` | Renders horizontal node-reduction bar charts and detailed algorithm benchmark metrics. |
+| `playSound(kind)` / `playMoveSound(move, nextPosition)` | `sound.ts` | Synthesizes move, capture, castle, promotion, check, and game-end sounds via Web Audio API. |
+
+---
+
 ## 💻 Quick Engine API Example
 
 ```ts
@@ -188,5 +247,6 @@ MIT License. See [LICENSE](LICENSE) for details.
 ---
 
 <div align="center">
-  <em>Built with curiosity, one move at a time. ♞</em>
+  <em>Built with curiosity, one move at a time. ♞</em><br />
+  <em>This project was made with the help of Antigravity.</em>
 </div>
