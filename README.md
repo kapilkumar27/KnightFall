@@ -16,15 +16,15 @@ Build a chess engine from scratch and eventually visualize how it thinks — fro
 
 ## 🚧 Current Progress
 
-- [x] 0x88 board representation
-- [x] Initial position setup
-- [x] Square utilities
-- [x] Position validation
+- [x] 0x88 board representation & square utilities
+- [x] Initial position setup & position validation
+- [x] FEN parsing and serialization
 - [x] Typed move representation
-- [x] Basic pawn move generation
-- [x] Complete legal move generation
-- [ ] Search algorithms
-- [ ] Position evaluation
+- [x] Complete legal move generation (pawns + en passant, knights, sliders, king + castling)
+- [x] Attack & check detection, checkmate & stalemate
+- [x] Immutable `makeMove` & Perft verification
+- [x] Position evaluation
+- [ ] Search algorithms (Minimax, Alpha-Beta, Quiescence, Search Observer)
 - [ ] Interactive search visualization
 
 ## 🚀 Getting Started
