@@ -24,7 +24,7 @@ Build a chess engine from scratch and eventually visualize how it thinks — fro
 - [x] Attack & check detection, checkmate & stalemate
 - [x] Immutable `makeMove` & Perft verification
 - [x] Position evaluation
-- [ ] Search algorithms (Minimax, Alpha-Beta, Quiescence, Search Observer)
+- [x] Search algorithms (Minimax, Alpha-Beta, Quiescence, Search Observer)
 - [ ] Interactive search visualization
 
 ## 🚀 Getting Started
