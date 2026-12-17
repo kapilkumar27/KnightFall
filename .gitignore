@@ -21,3 +21,6 @@ npm-debug.log*
 # Editor and operating system
 .vscode/
 .DS_Store
+
+# Video showcase project
+video/
